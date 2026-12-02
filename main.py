@@ -1,28 +1,35 @@
 #!/usr/bin/env python3
-"""Release Notes From Real Life — one brutally honest changelog line.
+"""Release Notes From Real Life — round 2 entry.
 
-Writes a single changelog entry about an everyday habit (opening the
-fridge hoping new food appeared) to entry.txt, 1-160 characters total.
+Writes one brutally honest changelog line to /output/entry.txt.
+
+Deterministic: no network, no clock, no randomness, no environment input.
+The text is a fixed constant, so every run produces byte-identical output.
+Python standard library only.
 """
 
 import os
 
-LINE = (
-    "Fixed: opened the fridge 6 times hoping new food would appear. "
-    "No new food appeared. Retrying in 10 minutes. (BUG-0331)"
+ENTRY = (
+    "Fixed: snooze pressed 14 times is now logged as one successful "
+    "wake-up. Alarm declared victory at 09:47. User was not consulted. "
+    "(BUG-0147)"
 )
 
+OUTPUT_PATH = "/output/entry.txt"
 
-def main() -> None:
-    # Gate guard: total file content incl. trailing newline must be 1-160 chars.
-    total = len(LINE) + 1
-    if not 1 <= total <= 160:
-        raise ValueError(f"entry would be {total} characters, outside 1-160")
-    out_dir = os.environ.get("ENTRY_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(LINE + "\n")
+
+def main():
+    # Gate check, same rule the scorer applies: 1 to 160 characters,
+    # not only white space. Fail loudly here rather than ship an
+    # invalid entry.
+    assert 1 <= len(ENTRY) <= 160, "entry must be 1-160 characters"
+    assert ENTRY.strip(), "entry must not be only white space"
+    assert "\n" not in ENTRY, "entry must be a single line"
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+        f.write(ENTRY)
+    os.chmod(OUTPUT_PATH, 0o644)
 
 
 if __name__ == "__main__":
